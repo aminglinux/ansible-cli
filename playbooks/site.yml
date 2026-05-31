@@ -1,0 +1,66 @@
+---
+# 示例 Playbook - 系统信息收集
+# 用于测试 Ansible CLI 工具
+
+- name: 收集系统信息
+  hosts: local
+  gather_facts: true
+  tasks:
+    - name: 显示主机信息
+      debug:
+        msg: "主机名: {{ ansible_hostname }}, 系统: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: 显示内存信息
+      debug:
+        msg: "总内存: {{ ansible_memtotal_mb }} MB, 可用内存: {{ ansible_memfree_mb }} MB"
+
+    - name: 显示磁盘信息
+      shell: df -h /
+      register: disk_info
+
+    - name: 输出磁盘信息
+      debug:
+        msg: "{{ disk_info.stdout_lines }}"
+
+- name: 模拟部署任务
+  hosts: webservers
+  gather_facts: false
+  tasks:
+    - name: 显示任务开始信息
+      debug:
+        msg: "开始处理 {{ inventory_hostname }}"
+
+    - name: 检查 Nginx 是否安装
+      command: which nginx
+      ignore_errors: yes
+      register: nginx_installed
+
+    - name: 显示检查结果
+      debug:
+        msg: "Nginx 状态: {% if nginx_installed.rc == 0 %}已安装{% else %}未安装{% endif %}"
+
+    - name: 创建测试目录
+      file:
+        path: /tmp/ansible_test
+        state: directory
+        mode: '0755'
+      when: false  # 默认不执行，仅作为示例
+
+- name: 总结信息
+  hosts: local
+  gather_facts: false
+  tasks:
+    - name: 显示任务完成信息
+      debug:
+        msg: "Playbook 执行完成"
+
+    - name: 生成报告
+      copy:
+        content: |
+          Ansible 执行报告
+          =================
+          时间: {{ ansible_date_time.iso8601 }}
+          主机数: {{ groups['all'] | length }}
+          状态: 成功
+        dest: /tmp/ansible_report.txt
+        mode: '0644'

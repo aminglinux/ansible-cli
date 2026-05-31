@@ -1,0 +1,3 @@
+[console_scripts]
+ansible-cli = ansible_cli.cli:main
+
