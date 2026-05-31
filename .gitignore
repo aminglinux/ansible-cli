@@ -161,3 +161,6 @@ test_*.py
 ansible_cli.egg-info/
 *.ini.backup
 *.retry
+
+# Claude Code specific
+.claude/
